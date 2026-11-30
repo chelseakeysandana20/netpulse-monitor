@@ -5,7 +5,7 @@ import time
 import ipaddress
 import re
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, jsonify
 from scanner import NetworkScanner
 
 app = Flask(__name__)
@@ -55,6 +55,16 @@ def dashboard():
     status = get_network_status()
     return render_template("index.html", status=status)
 
+# API untuk mengambil data network traffic
+@app.route("/api/network-traffic")
+def network_traffic():
+    network = psutil.net_io_counters()
+
+    return jsonify({
+        "bytes_sent": network.bytes_sent,
+        "bytes_received": network.bytes_recv,
+        "timestamp": time.time()
+    })
 
 # Halaman Port Scanner
 @app.route("/scanner", methods=["GET", "POST"])

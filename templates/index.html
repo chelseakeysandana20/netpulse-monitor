@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="refresh" content="5">
 
     <title>NetPulse Monitor</title>
 
@@ -121,21 +120,25 @@
         </section>
 
 
-        <!-- Network Traffic -->
+        <!-- Network Traffic Chart -->
         <section class="traffic">
+            <h2>Network Traffic Analytics</h2>
+            <p class="subtitle">Real-time upload and download activity</p>
 
-            <h2>Network Traffic</h2>
+            <div style="display:flex; gap:30px; margin:20px 0;">
+                <div>
+                    <p>Upload Speed</p>
+                    <h2 id="upload-speed">0 KB/s</h2>
+                </div>
+                <div>
+                    <p>Download Speed</p>
+                    <h2 id="download-speed">0 KB/s</h2>
+                </div>
+            </div>
 
-            <p>
-                <strong>↑ Bytes Sent:</strong>
-                {{ status.bytes_sent }}
-            </p>
-
-            <p>
-                <strong>↓ Bytes Received:</strong>
-                {{ status.bytes_received }}
-            </p>
-
+            <div style="height:300px;">
+                <canvas id="networkChart"></canvas>
+            </div>
         </section>
 
 
@@ -149,6 +152,21 @@
     </main>
 
 </div>
+
+<!-- Chart.js dan JavaScript grafik -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Kode updateNetworkChart() dan konfigurasi grafik
+    const ctx = document.getElementById('networkChart').getContext('2d');
+    const networkChart = new Chart(ctx, {
+        // Konfigurasi grafik ditaruh di sini
+    });
+
+    function updateNetworkChart() {
+        // Kode fetch data upload/download speed ditaruh di sini
+    }
+</script>
 
 </body>
 </html>
