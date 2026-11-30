@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Port Scanner - NetPulse Monitor</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">NetPulse<span>Monitor</span></div>
+
+        <p>MAIN MENU</p>
+
+        <a href="/" class="nav-item"
+           style="display:block; text-decoration:none;">
+            Dashboard
+        </a>
+
+        <a href="/scanner" class="nav-item active"
+           style="display:block; text-decoration:none;">
+            Port Scanner
+        </a>
+
+        <div class="nav-item">Network Monitor</div>
+        <div class="nav-item">System Information</div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="header">
+            <div>
+                <h1>Port Scanner</h1>
+                <p class="subtitle">
+                    Discover open ports and running services
+                </p>
+            </div>
+
+            <div class="status">● SCANNER READY</div>
+        </header>
+
+
+        <!-- Scanner Form -->
+        <section class="traffic">
+
+            <h2>Network Scan Configuration</h2>
+
+            <form method="POST" action="/scanner">
+
+                <div style="margin-bottom:20px;">
+                    <label for="target">Target IP Address</label>
+
+                    <input
+                        type="text"
+                        id="target"
+                        name="target"
+                        placeholder="Example: 127.0.0.1"
+                        value="{{ target }}"
+                        required
+                        style="display:block; width:100%; padding:12px;
+                               margin-top:10px; border-radius:8px;
+                               border:1px solid #334155;
+                               background:#0f172a; color:white;">
+                </div>
+
+                <div style="margin-bottom:20px;">
+                    <label for="ports">Port Range</label>
+
+                    <input
+                        type="text"
+                        id="ports"
+                        name="ports"
+                        placeholder="Example: 1-1000"
+                        value="{{ ports }}"
+                        required
+                        style="display:block; width:100%; padding:12px;
+                               margin-top:10px; border-radius:8px;
+                               border:1px solid #334155;
+                               background:#0f172a; color:white;">
+                </div>
+
+                <button type="submit"
+                        style="padding:12px 25px;
+                               background:#0284c7;
+                               color:white;
+                               border:none;
+                               border-radius:8px;
+                               cursor:pointer;">
+                    Start Scan
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- Error Message -->
+        {% if error %}
+        <section class="traffic" style="margin-top:20px;">
+            <h2 style="color:#f87171;">Scan Error</h2>
+            <p>{{ error }}</p>
+        </section>
+        {% endif %}
+
+
+        <!-- Scan Results -->
+        {% if results %}
+        <section class="traffic" style="margin-top:20px;">
+
+            <h2>Scan Results</h2>
+
+            <p style="margin:15px 0;">
+                Target: <strong>{{ target }}</strong>
+            </p>
+
+            <div style="overflow-x:auto;">
+
+                <table style="width:100%; border-collapse:collapse;
+                              text-align:left;">
+
+                    <thead>
+                        <tr style="color:#38bdf8;
+                                   border-bottom:1px solid #475569;">
+                            <th style="padding:12px;">Port</th>
+                            <th style="padding:12px;">Protocol</th>
+                            <th style="padding:12px;">State</th>
+                            <th style="padding:12px;">Service</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in results %}
+                        <tr style="border-bottom:1px solid #334155;">
+                            <td style="padding:12px;">
+                                {{ item.port }}
+                            </td>
+
+                            <td style="padding:12px;">
+                                {{ item.protocol }}
+                            </td>
+
+                            <td style="padding:12px; color:#34d399;">
+                                {{ item.state }}
+                            </td>
+
+                            <td style="padding:12px;">
+                                {{ item.service }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        {% elif request.method == "POST" and not error %}
+        <section class="traffic" style="margin-top:20px;">
+            <h2>Scan Results</h2>
+            <p>No open ports found in the selected range.</p>
+        </section>
+        {% endif %}
+
+
+        <footer class="footer">
+            NetPulse Monitor &copy; 2026
+            <br>
+            Network Monitoring System
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

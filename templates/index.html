@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="5">
+
+    <title>NetPulse Monitor</title>
+
+    <!-- Connect CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            NetPulse<span>Monitor</span>
+        </div>
+
+        <p>MAIN MENU</p>
+
+        <div class="nav-item active">
+            Dashboard
+        </div>
+
+        <div class="nav-item">
+            Network Monitor
+        </div>
+
+        <a href="/scanner" class="nav-item"
+            style="display:block; text-decoration:none;">
+                Port Scanner
+        </a>
+
+        <div class="nav-item">
+            System Information
+        </div>
+
+        <div class="nav-item">
+            Settings
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Header -->
+        <header class="header">
+
+            <div>
+                <h1>Network Dashboard</h1>
+                <p class="subtitle">
+                    Real-time server and network monitoring
+                </p>
+            </div>
+
+            <div class="status">
+                ● SERVER ONLINE
+            </div>
+
+        </header>
+
+
+        <!-- Server Information -->
+        <section class="server-info">
+
+            <h2>Server Information</h2>
+
+            <div class="server-details">
+
+                <p>
+                    Hostname:
+                    <strong>{{ status.hostname }}</strong>
+                </p>
+
+                <p>
+                    IP Address:
+                    <strong>{{ status.ip_address }}</strong>
+                </p>
+
+                <p>
+                    Last Updated:
+                    <strong>{{ status.timestamp }}</strong>
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- System Resources -->
+        <section class="metrics">
+
+            <div class="metric-card">
+                <p>CPU Usage</p>
+                <h2>{{ status.cpu_usage }}%</h2>
+                <span>Processor utilization</span>
+            </div>
+
+            <div class="metric-card">
+                <p>Memory Usage</p>
+                <h2>{{ status.memory_usage }}%</h2>
+                <span>Total RAM: {{ status.memory_total }} GB</span>
+            </div>
+
+            <div class="metric-card">
+                <p>Disk Usage</p>
+                <h2>{{ status.disk_usage }}%</h2>
+                <span>Storage utilization</span>
+            </div>
+
+        </section>
+
+
+        <!-- Network Traffic -->
+        <section class="traffic">
+
+            <h2>Network Traffic</h2>
+
+            <p>
+                <strong>↑ Bytes Sent:</strong>
+                {{ status.bytes_sent }}
+            </p>
+
+            <p>
+                <strong>↓ Bytes Received:</strong>
+                {{ status.bytes_received }}
+            </p>
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer class="footer">
+            NetPulse Monitor &copy; 2026
+            <br>
+            Network Monitoring System
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
