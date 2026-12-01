@@ -153,19 +153,126 @@
 
 </div>
 
+
 <!-- Chart.js dan JavaScript grafik -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-    // Kode updateNetworkChart() dan konfigurasi grafik
     const ctx = document.getElementById('networkChart').getContext('2d');
+
     const networkChart = new Chart(ctx, {
-        // Konfigurasi grafik ditaruh di sini
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: 'Upload (KB/s)',
+                    data: [],
+                    borderColor: '#38bdf8',
+                    backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                },
+                {
+                    label: 'Download (KB/s)',
+                    data: [],
+                    borderColor: '#34d399',
+                    backgroundColor: 'rgba(52, 211, 153, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            scales: {
+                x: {
+                    ticks: { color: '#94a3b8' },
+                    grid: { color: '#334155' }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: '#94a3b8',
+                        callback: value => value + ' KB/s'
+                    },
+                    grid: { color: '#334155' }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: { color: '#e2e8f0' }
+                }
+            }
+        }
     });
 
-    function updateNetworkChart() {
-        // Kode fetch data upload/download speed ditaruh di sini
+    let previousSent = null;
+    let previousReceived = null;
+    let previousTime = null;
+
+    async function updateNetworkChart() {
+        try {
+            const response = await fetch('/api/network-traffic');
+
+            if (!response.ok) {
+                throw new Error('API gagal mengambil data');
+            }
+
+            const data = await response.json();
+
+            if (previousTime !== null) {
+                const elapsed = data.timestamp - previousTime;
+
+                if (elapsed > 0) {
+                    const upload = Math.max(
+                        0,
+                        (data.bytes_sent - previousSent) / 1024 / elapsed
+                    );
+
+                    const download = Math.max(
+                        0,
+                        (data.bytes_received - previousReceived) / 1024 / elapsed
+                    );
+
+                    networkChart.data.labels.push(
+                        new Date().toLocaleTimeString()
+                    );
+
+                    networkChart.data.datasets[0].data.push(upload);
+                    networkChart.data.datasets[1].data.push(download);
+
+                    document.getElementById('upload-speed').textContent =
+                        upload.toFixed(2) + ' KB/s';
+
+                    document.getElementById('download-speed').textContent =
+                        download.toFixed(2) + ' KB/s';
+
+                    if (networkChart.data.labels.length > 20) {
+                        networkChart.data.labels.shift();
+
+                        networkChart.data.datasets.forEach(dataset => {
+                            dataset.data.shift();
+                        });
+                    }
+
+                    networkChart.update();
+                }
+            }
+
+            previousSent = data.bytes_sent;
+            previousReceived = data.bytes_received;
+            previousTime = data.timestamp;
+
+        } catch (error) {
+            console.error('Network monitoring error:', error);
+        }
     }
+
+    updateNetworkChart();
+    setInterval(updateNetworkChart, 2000);
 </script>
 
 </body>
